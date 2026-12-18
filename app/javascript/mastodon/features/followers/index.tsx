@@ -6,6 +6,7 @@ import { defineMessage, FormattedMessage } from 'react-intl';
 import { useDebouncedCallback } from 'use-debounce';
 
 import { expandFollowers, fetchFollowers } from '@/mastodon/actions/accounts';
+import { DisplayNameSimple } from '@/mastodon/components/display_name/simple';
 import { useAccount } from '@/mastodon/hooks/useAccount';
 import { useAccountId } from '@/mastodon/hooks/useAccountId';
 import { useRelationship } from '@/mastodon/hooks/useRelationship';
@@ -13,8 +14,8 @@ import { me } from '@/mastodon/initial_state';
 import { selectUserListWithoutMe } from '@/mastodon/selectors/user_lists';
 import { useAppDispatch, useAppSelector } from '@/mastodon/store';
 
-import type { EmptyMessageProps } from './components/empty';
 import { BaseEmptyMessage } from './components/empty';
+import type { EmptyMessageProps } from './components/empty';
 import { AccountListHeader } from './components/header';
 import { AccountList } from './components/list';
 
@@ -71,12 +72,17 @@ const Followers: FC = () => {
 
   return (
     <AccountList
+      title={
+        <FormattedMessage
+          {...titleText}
+          values={{ name: <DisplayNameSimple account={account} /> }}
+        />
+      }
       accountId={accountId}
       header={
         accountId && (
           <AccountListHeader
             accountId={accountId}
-            titleText={titleText}
             total={account?.followers_count}
           />
         )
