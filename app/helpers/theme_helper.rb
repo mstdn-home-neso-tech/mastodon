@@ -21,18 +21,8 @@ module ThemeHelper
     vite_stylesheet_tag "themes/#{theme}", type: :virtual, media: 'all', crossorigin: 'anonymous'
   end
 
-  def theme_color_tags(color_scheme)
-    case color_scheme
-    when 'auto'
-      ''.html_safe.tap do |tags|
-        tags << tag.meta(name: 'theme-color', content: Themes::THEME_COLORS[:dark], media: '(prefers-color-scheme: dark)')
-        tags << tag.meta(name: 'theme-color', content: Themes::THEME_COLORS[:light], media: '(prefers-color-scheme: light)')
-      end
-    when 'light'
-      tag.meta name: 'theme-color', content: Themes::THEME_COLORS[:light]
-    when 'dark'
-      tag.meta name: 'theme-color', content: Themes::THEME_COLORS[:dark]
-    end
+  def available_theme_colors(theme)
+    Themes.instance.available_theme_colors(theme)
   end
 
   def custom_stylesheet
@@ -66,8 +56,25 @@ module ThemeHelper
     current_user&.setting_contrast || 'auto'
   end
 
+  def theme_color(theme)
+    available_colors = available_theme_colors(theme)
+    return if available_colors.empty?
+
+    user_color = current_user&.setting_theme_color
+    return user_color if user_color && available_colors.include?(user_color)
+
+    color = Setting.theme_color
+    return color if color && available_colors.include?(color)
+
+    available_colors.first
+  end
+
   def page_color_scheme
     content_for(:force_color_scheme).presence || color_scheme
+  end
+
+  def page_theme_color(theme)
+    content_for(:force_theme_color).presence || theme_color(theme)
   end
 
   private

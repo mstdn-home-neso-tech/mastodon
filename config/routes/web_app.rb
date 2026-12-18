@@ -5,12 +5,11 @@
 # - Have alternative format representations
 
 %w(
-  /blocks
+  /blocks/(*any)
   /bookmarks
   /collections/(*any)
   /conversations
   /deck/(*any)
-  /directory
   /domain_blocks
   /explore/(*any)
   /favourites
