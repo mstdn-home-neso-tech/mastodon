@@ -13,19 +13,40 @@ RSpec.describe REST::InstanceSerializer do
   end
 
   describe 'configuration' do
-    it 'returns the VAPID public key' do
-      expect(serialization['configuration']['vapid']).to eq({
-        'public_key' => Rails.configuration.x.vapid.public_key,
-      })
-    end
-
-    it 'returns the max pinned statuses limit' do
+    it 'returns the VAPID public key and account and collection limits' do
       expect(serialization.deep_symbolize_keys)
         .to include(
           configuration: include(
-            accounts: include(max_pinned_statuses: StatusPinValidator::PIN_LIMIT)
+            vapid: {
+              public_key: Rails.configuration.x.vapid.public_key,
+            },
+            accounts: include(max_pinned_statuses: StatusPinValidator::PIN_LIMIT),
+            collections: {
+              max_items: Collection::MAX_ITEMS,
+              max_name_length: Collection::NAME_LENGTH_LOCAL_LIMIT,
+              max_description_length: Collection::DESCRIPTION_LENGTH_LOCAL_LIMIT,
+            }
           )
         )
+    end
+  end
+
+  describe '#wrapstodon' do
+    subject { serialization.deep_symbolize_keys }
+
+    context 'with enabled wrap' do
+      before do
+        Setting.wrapstodon = true
+        travel_to('2026-12-12')
+      end
+
+      it { is_expected.to include(wrapstodon: be_a(Integer).and(eq(2026))) }
+    end
+
+    context 'with disabled wrap' do
+      before { Setting.wrapstodon = false }
+
+      it { is_expected.to include(wrapstodon: be_nil) }
     end
   end
 end

@@ -3,6 +3,15 @@
 require 'rails_helper'
 
 RSpec.describe Account::Avatar do
+  describe 'removing the avatar' do
+    let(:account) { Fabricate(:account, avatar: attachment_fixture('avatar.gif'), avatar_description: 'A sheep') }
+
+    it 'clears the avatar description' do
+      expect { account.update!(avatar: nil) }
+        .to change { account.reload.avatar_description }.from('A sheep').to('')
+    end
+  end
+
   describe 'static avatars', :attachment_processing do
     describe 'with a square GIF' do
       it 'creates a png static style' do
@@ -30,12 +39,9 @@ RSpec.describe Account::Avatar do
     let(:base64_attachment) { "data:image/jpeg;base64,#{Base64.encode64(attachment_fixture('attachment.jpg').read)}" }
     let(:account) { Fabricate(:account, avatar: base64_attachment) }
 
-    it 'saves avatar' do
+    it 'saves avatar and gives a file name', :aggregate_failures do
       expect(account.persisted?).to be true
       expect(account.avatar).to_not be_nil
-    end
-
-    it 'gives the avatar a file name' do
       expect(account.avatar_file_name).to_not be_blank
     end
 
