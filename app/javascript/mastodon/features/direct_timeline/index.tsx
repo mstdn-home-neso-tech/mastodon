@@ -1,12 +1,11 @@
 import { useCallback, useEffect } from 'react';
 
-import { defineMessages, useIntl, FormattedMessage } from 'react-intl';
+import { useIntl, FormattedMessage } from 'react-intl';
 
 import { PlusIcon } from '@phosphor-icons/react';
 import { Helmet } from '@unhead/react/helmet';
 
 import { Column } from '@/mastodon/components/column';
-import { ColumnHeader as LegacyColumnHeader } from '@/mastodon/components/column/header';
 import {
   ColumnHeader,
   ColumnHeaderButton,
@@ -15,8 +14,6 @@ import {
 import { MultiColumnMenuItems } from '@/mastodon/components/column_header/multicolumn_settings';
 import { openNewComposer } from '@/mastodon/reducers/slices/composer';
 import { useAppDispatch } from '@/mastodon/store';
-import { isRedesignEnabled } from '@/mastodon/utils/environment';
-import AlternateEmailIcon from '@/material-icons/400-24px/alternate_email.svg?react';
 import { addColumn, removeColumn, moveColumn } from 'mastodon/actions/columns';
 import {
   mountConversations,
@@ -26,11 +23,6 @@ import {
 import { connectDirectStream } from 'mastodon/actions/streaming';
 
 import { ConversationsList } from './components/conversations_list';
-
-const messages = defineMessages({
-  title: { id: 'column.direct', defaultMessage: 'Private mentions' },
-  title_redesign: { id: 'tab_bar.messages', defaultMessage: 'Messages' },
-});
 
 interface ColumnBase {
   columnId?: string;
@@ -73,59 +65,54 @@ const DirectTimeline: React.FC<ColumnBase> = ({ columnId, multiColumn }) => {
     };
   }, [dispatch]);
 
+  const title = intl.formatMessage({
+    id: 'tab_bar.messages',
+    defaultMessage: 'Messages',
+  });
+
   return (
-    <Column
-      bindToDocument={!multiColumn}
-      label={intl.formatMessage(messages.title)}
-    >
-      {isRedesignEnabled() ? (
-        <ColumnHeader
-          title={intl.formatMessage(messages.title_redesign)}
-          withBackButton={multiColumn && !pinned && 'auto'}
-          extraButtons={
-            <>
-              <ColumnHeaderButton
-                showTextOnDesktop
-                variant='solid'
-                icon={PlusIcon}
-                onClick={composeNewMessage}
-              >
-                <FormattedMessage id='messages.new' defaultMessage='New' />
-              </ColumnHeaderButton>
-              {multiColumn && (
-                <ColumnSettingsMenu
-                  labelPrefix={intl.formatMessage(messages.title_redesign)}
-                >
-                  <MultiColumnMenuItems
-                    onPin={handlePin}
-                    onMove={handleMove}
-                    pinned={pinned}
+    <Column bindToDocument={!multiColumn} label={title}>
+      <ColumnHeader
+        title={title}
+        withBackButton={multiColumn && !pinned && 'auto'}
+        extraButtons={
+          <>
+            <ColumnHeaderButton
+              showTextOnDesktop
+              variant='solid'
+              color='accent'
+              icon={PlusIcon}
+              onClick={composeNewMessage}
+            >
+              <FormattedMessage id='messages.new' defaultMessage='New' />
+            </ColumnHeaderButton>
+            {multiColumn && (
+              <ColumnSettingsMenu
+                label={
+                  <FormattedMessage
+                    id='column.settings'
+                    defaultMessage='Column Settings'
                   />
-                </ColumnSettingsMenu>
-              )}
-            </>
-          }
-        />
-      ) : (
-        <LegacyColumnHeader
-          icon='at'
-          iconComponent={AlternateEmailIcon}
-          title={intl.formatMessage(messages.title)}
-          onPin={handlePin}
-          onMove={handleMove}
-          pinned={pinned}
-          multiColumn={multiColumn}
-          scrollTopOnClick
-        />
-      )}
+                }
+              >
+                <MultiColumnMenuItems
+                  onPin={handlePin}
+                  onMove={handleMove}
+                  pinned={pinned}
+                />
+              </ColumnSettingsMenu>
+            )}
+          </>
+        }
+      />
 
       <ConversationsList
         trackScroll={!pinned}
         scrollKey={`direct_timeline-${columnId}`}
         emptyMessage={
           <FormattedMessage
-            id='empty_column.direct'
-            defaultMessage="You don't have any private mentions yet. When you send or receive one, it will show up here."
+            id='empty_column.messages'
+            defaultMessage="You don't have any messages yet. When you send or receive one, it will show up here."
           />
         }
         bindToDocument={!multiColumn}
@@ -133,8 +120,8 @@ const DirectTimeline: React.FC<ColumnBase> = ({ columnId, multiColumn }) => {
           <div className='follow_requests-unlocked_explanation'>
             <span>
               <FormattedMessage
-                id='compose_form.encryption_warning'
-                defaultMessage='Posts on Mastodon are not end-to-end encrypted. Do not share any dangerous information over Mastodon.'
+                id='compose_form.encryption_warning_messages'
+                defaultMessage='Messages are not end-to-end encrypted. Never share sensitive information, such as your phone number or banking details, on Mastodon.'
               />{' '}
               <a
                 href='https://docs.joinmastodon.org/user/posting/#private'
@@ -153,11 +140,7 @@ const DirectTimeline: React.FC<ColumnBase> = ({ columnId, multiColumn }) => {
       />
 
       <Helmet>
-        <title>
-          {intl.formatMessage(
-            isRedesignEnabled() ? messages.title_redesign : messages.title,
-          )}
-        </title>
+        <title>{title}</title>
         <meta name='robots' content='noindex' />
       </Helmet>
     </Column>

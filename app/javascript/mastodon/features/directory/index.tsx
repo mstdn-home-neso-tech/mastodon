@@ -1,15 +1,18 @@
 import type { ChangeEventHandler } from 'react';
 import { useCallback, useEffect } from 'react';
 
-import { defineMessages, useIntl } from 'react-intl';
+import { defineMessages, FormattedMessage, useIntl } from 'react-intl';
 
 import { List as ImmutableList } from 'immutable';
 
 import { Helmet } from '@unhead/react/helmet';
 
 import { Column } from '@/mastodon/components/column';
-import { ColumnHeader } from '@/mastodon/components/column/header';
-import PeopleIcon from '@/material-icons/400-24px/group.svg?react';
+import {
+  ColumnHeader,
+  ColumnSettingsMenu,
+} from '@/mastodon/components/column_header';
+import { MultiColumnMenuItems } from '@/mastodon/components/column_header/multicolumn_settings';
 import {
   addColumn,
   removeColumn,
@@ -190,14 +193,26 @@ export const Directory: React.FC<{
       label={intl.formatMessage(messages.title)}
     >
       <ColumnHeader
-        icon='address-book-o'
-        iconComponent={PeopleIcon}
         title={intl.formatMessage(messages.title)}
-        onPin={handlePin}
-        onMove={handleMove}
-        pinned={pinned}
-        multiColumn={multiColumn}
-        scrollTopOnClick
+        withBackButton={multiColumn && !pinned && 'auto'}
+        extraButtons={
+          multiColumn && (
+            <ColumnSettingsMenu
+              label={
+                <FormattedMessage
+                  id='column.settings'
+                  defaultMessage='Column Settings'
+                />
+              }
+            >
+              <MultiColumnMenuItems
+                pinned={pinned}
+                onPin={handlePin}
+                onMove={handleMove}
+              />
+            </ColumnSettingsMenu>
+          )
+        }
       />
 
       {multiColumn && !pinned ? (
